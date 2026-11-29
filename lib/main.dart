@@ -737,7 +737,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ],
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
@@ -855,7 +855,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            Expanded(
+            SizedBox(
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : _filteredRecords.isEmpty
