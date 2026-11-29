@@ -864,6 +864,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               'لا توجد سجلات مطابقة، اضغط زر جلب السجلات'),
                         )
                       : ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
                           itemCount: _filteredRecords.length,
                           itemBuilder: (context, index) {
                             final record = _filteredRecords[index];
