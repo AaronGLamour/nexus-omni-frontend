@@ -16,6 +16,7 @@ class NexusOmniApp extends StatelessWidget {
       title: 'Nexus Omni - Secure System',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        scrollbarTheme: const ScrollbarThemeData(thumbVisibility: WidgetStatePropertyAll(true), thickness: WidgetStatePropertyAll(10)),
         primarySwatch: Colors.indigo,
         scaffoldBackgroundColor: Colors.grey[100],
       ),
@@ -738,6 +739,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       body: SingleChildScrollView(
+        primary: true,
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
