@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'api_config.dart';
@@ -11,8 +11,7 @@ void main() {
 class NexusOmniApp extends StatelessWidget {
   const NexusOmniApp({super.key});
 
-  @override
-  Widget build(BuildContext context) {
+    @override Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Nexus Omni - Secure System',
       debugShowCheckedModeBanner: false,
@@ -102,8 +101,7 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+    @override Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
@@ -618,6 +616,96 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+    Widget _buildVisualAnalyticsCard() {
+    if (_records.isEmpty) return const SizedBox.shrink();
+    final Map<String, int> appCounts = {};
+    final Map<String, int> dayCounts = {};
+    for (var r in _records) {
+      final app = ((r['app'] ?? r['app_name']) ?? 'غير محدد').toString();
+      appCounts[app] = (appCounts[app] ?? 0) + 1;
+      final created = (r['created_at'] ?? '').toString();
+      if (created.length >= 10) {
+        final day = created.substring(0, 10);
+        dayCounts[day] = (dayCounts[day] ?? 0) + 1;
+      }
+    }
+    final sortedApps = appCounts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    String peakDay = 'غير متوفر';
+    int peakCount = 0;
+    dayCounts.forEach((k, v) {
+      if (v > peakCount) {
+        peakCount = v;
+        peakDay = k;
+      }
+    });
+    final colors = [Colors.indigo, Colors.teal, Colors.deepOrange, Colors.purple, Colors.blueGrey];
+    return Card(
+      elevation: 3,
+      margin: const EdgeInsets.only(bottom: 14),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.bar_chart, color: Colors.indigo),
+                    SizedBox(width: 8),
+                    Text('التحليلات المرئية لتوزيع النشاط', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                  ],
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.indigo.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text('ذروة النشاط: $peakDay ($peakCount)', style: const TextStyle(fontSize: 12, color: Colors.indigo, fontWeight: FontWeight.w600)),
+                ),
+              ],
+            ),
+            const Divider(height: 20),
+            ...List.generate(sortedApps.length, (i) {
+              final entry = sortedApps[i];
+              final ratio = entry.value / _records.length;
+              final pct = (ratio * 100).toStringAsFixed(1);
+              final barColor = colors[i % colors.length];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(entry.key, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text('${entry.value} سجل ($pct%)', style: TextStyle(fontSize: 12, color: barColor, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: ratio,
+                        minHeight: 8,
+                        backgroundColor: Colors.grey.shade200,
+                        valueColor: AlwaysStoppedAnimation<Color>(barColor),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -655,8 +743,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             _buildAnalyticsRow(),
             const SizedBox(height: 12),
-            TextField(
-              controller: _actionController,
+            _buildVisualAnalyticsCard(),
+                TextField(
+                  controller: _actionController,
               decoration: const InputDecoration(
                 labelText: 'اسم الإجراء (Action)',
                 prefixIcon: Icon(Icons.flash_on),
