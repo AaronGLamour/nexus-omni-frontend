@@ -1,21 +1,45 @@
-# Nexus Omni — Flutter Web Frontend
+# Nexus Omni - Autonomous Full-Stack Telemetry & Automation Ecosystem
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-PythonAnywhere-2ea44f?style=for-the-badge)](https://aaronglamour.pythonanywhere.com)
-[![Frontend](https://img.shields.io/badge/Frontend-Flutter_Web-02569B?style=for-the-badge)](https://github.com/AaronGLamour/nexus-omni-frontend)
-[![Backend](https://img.shields.io/badge/Backend-Python_Flask_&_Waitress-blue?style=for-the-badge)](https://github.com/AaronGLamour/nexus-omni-backend)
+**Nexus Omni** is a self-sustaining, full-stack activity telemetry, system health monitoring, and automated cloud backup ecosystem built with **Flutter (Web/PWA)**, **Python**, and **SQLIte**.
 
-Responsive Arabic-first **Flutter Web** client interface for **Nexus Omni**, featuring token-based authentication, real-time search and filtering, full CRUD operations, and JSON/CSV data portability.
+Designed to operate with zero recurring infrastructure costs, it bypasses free-tier cloud restrictions by orchestrating local Windows Task Scheduler agents alongside a secured cloud REST API.
 
-## Live Production App
-Try the live deployed application directly in your browser:
-**[https://aaronglamour.pythonanywhere.com](https://aaronglamour.pythonanywhere.com)**
+---
 
-## Architecture & Integration
-- **API Service (lib/api_service.dart):** Communicates securely with the Flask REST API using Bearer tokens.
-- **Dynamic Configuration (lib/api_config.dart):** Automatically adapts to both local development (127.0.0.1:5000) and cloud production (aronglamour.pythonanywhere.com).
-- **Production Bundle:** Compiled via lutter build web and bundled directly inside the [nexus-omni-backend](https://github.com/AaronGLamour/nexus-omni-backend) repository for zero-configuration deployment.
+## System Architecture
 
-## Build From Source
-1. Install dependencies: lutter pub get
-2. Run locally: lutter run -d chrome
-3. Build production web bundle: lutter build web --release
+```text
+Local Windows Machine (nexus_agent.py | cloud_backup.py | local_digest.py | nexus_client.py)
+      |
+      v (HTTPS + Bearer Token Auth)
+Cloud Server (PythonAnywhere /api/v1/records + SQLIte + Flutter Web PWA)
+```
+
+---
+
+## Key Features
+
+* **Secured Cloud API & PWA Dashboard:** Hosted on PythonAnywhere with Bearer Token authentication (`NEXUS_API_KEY`) and installable as a standalone Desktop PWA.
+* **Hybrid Uptime & Resource Watchdog (`nexus_agent.py`):** Runs hourly to measure cloud latency (ms), RAM load, and disk space with native Windows alerts.
+* **Zero-Cost Automated Backups (`cloud_backup.py`):** Pulls, verifies, and rotates daily JSON snapshots locally with a 7-day retention policy.
+* **Automated Daily Digest (`local_digest.py`):** Aggregates total stored logs and highlights the most active modules every evening.
+* **Global Telemetry Module (`nexus_client.py`):** Installed globally in Python site-packages for two-line logging from any project.
+
+---
+
+## Repository Structure
+
+| File | Role |
+| :--- | :--- |
+| `lib/main.dart` | Flutter Web / PWA dashboard UI and activity charts |
+| `nexus_client.py` | Lightweight HTTP client wrapper for authenticated logging |
+| `nexus_agent.py` | Hourly cloud latency & local hardware (RAM/Disk) watchdog |
+| `cloud_backup.py` | Automated daily database backup with verification and rotation |
+| `local_digest.py` | Scheduled daily analytics summary generator |
+
+---
+
+## Author
+
+**Ashraf Rabie (Aaron Glamour)** - Software Engineering & Computer Science Student  
+[GitHub](https://github.com/AaronGLamour) | [Backend Repository](https://github.com/AaronGLamour/nexus-omni-backend)
